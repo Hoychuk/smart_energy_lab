@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна панель - EnergyBalance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        nav {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 1.6rem;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+        
+        .logo:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            background-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 2px 10px rgba(52,152,219,0.3);
+        }
+        
+        .page-header {
+            margin: 30px 0 25px 0;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-header p {
+            color: #6c757d;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            padding: 20px 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+        
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+        
+        .data-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .data-card {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .data-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 8px 0;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .data-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 8px;
+            }
+            
+            .nav-links a {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">⚡ EnergyBalance</a>
+            <div class="nav-links">
+                <a href="/" class="active">🏠 Головна</a>
+                <a href="/current">📊 Поточні дані</a>
+                <a href="/history">📜 Історія</a>
+                <a href="/analytics">📈 Аналітика</a>
+                <a href="/settings">⚙️ Налаштування</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 Головна панель</h1>
+            <p>Моніторинг енергетичної системи в реальному часі</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>📈</span>
+                    Динаміка енергопотоків
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="chart-row">
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Генерація та споживання</h3>
+                        <div class="chart-container">
+                            <canvas id="powerChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Взаємодія з мережею</h3>
+                        <div class="chart-container">
+                            <canvas id="gridChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Стан батареї</h3>
+                        <div class="chart-container">
+                            <canvas id="batteryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>🎯</span>
+                    Поточні показники
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="data-cards">
+                    <div class="data-card">
+                        <div class="data-label">☀️ Сонячна генерація</div>
+                        <div class="data-value" id="solar-value">--</div>
+                        <div class="data-label">Вт</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">💨 Вітрова генерація</div>
+                        <div class="data-value" id="wind-value">--</div>
+                        <div class="data-label">Вт</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">⚡ Споживання</div>
+                        <div class="data-value" id="consumption-value">--</div>
+                        <div class="data-label">Вт</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">🔋 Рівень батареї</div>
+                        <div class="data-value" id="battery-value">--</div>
+                        <div class="data-label">%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ініціалізація графіків
+        const powerCtx = document.getElementById('powerChart').getContext('2d');
+        const gridCtx = document.getElementById('gridChart').getContext('2d');
+        const batteryCtx = document.getElementById('batteryChart').getContext('2d');
+        
+        const maxDataPoints = 30;
+        
+        const powerChart = new Chart(powerCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: '☀️ Сонячна',
+                        data: [],
+                        borderColor: '#FFA500',
+                        backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    },
+                    {
+                        label: '💨 Вітрова',
+                        data: [],
+                        borderColor: '#4682B4',
+                        backgroundColor: 'rgba(70, 130, 180, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    },
+                    {
+                        label: '⚡ Споживання',
+                        data: [],
+                        borderColor: '#FF6347',
+                        backgroundColor: 'rgba(255, 99, 71, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            },
+            options: getChartOptions('Потужність (Вт)')
+        });
+        
+        const gridChart = new Chart(gridCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: '🏭 Мережа',
+                        data: [],
+                        borderColor: '#32CD32',
+                        backgroundColor: 'rgba(50, 205, 50, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            },
+            options: getChartOptions('Потік (Вт)')
+        });
+        
+        const batteryChart = new Chart(batteryCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: '🔋 Рівень заряду',
+                        data: [],
+                        borderColor: '#9370DB',
+                        backgroundColor: 'rgba(147, 112, 219, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }
+                ]
+            },
+            options: getChartOptions('Заряд (%)', 0, 100)
+        });
+        
+        function getChartOptions(yAxisTitle, minY = null, maxY = null) {
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 10
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: 'white',
+                        bodyColor: '#ddd'
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'Час',
+                            color: '#6c757d'
+                        },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    },
+                    y: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: yAxisTitle,
+                            color: '#6c757d'
+                        },
+                        beginAtZero: true,
+                        ...(minY !== null && { min: minY }),
+                        ...(maxY !== null && { max: maxY })
+                    }
+                }
+            };
+            return options;
+        }
+        
+        async function updateData() {
+            try {
+                const response = await fetch('/api/current_data');
+                const data = await response.json();
+                
+                if (!data || !data.timestamp) return;
+                
+                document.getElementById('solar-value').textContent = Math.round(data.solar_power || 0);
+                document.getElementById('wind-value').textContent = Math.round(data.wind_power || 0);
+                document.getElementById('consumption-value').textContent = Math.round(data.consumption || 0);
+                document.getElementById('battery-value').textContent = Math.round(data.battery_level || 0);
+                
+                const now = new Date(data.timestamp).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+                
+                updateChart(powerChart, now, [
+                    data.solar_power || 0,
+                    data.wind_power || 0,
+                    data.consumption || 0
+                ]);
+                
+                updateChart(gridChart, now, [
+                    data.grid_power || 0
+                ]);
+                
+                updateChart(batteryChart, now, [
+                    data.battery_level || 0
+                ]);
+                
+            } catch (error) {
+                console.error('Помилка оновлення даних:', error);
+            }
+        }
+        
+        function updateChart(chart, label, values) {
+            if (chart.data.labels.length >= maxDataPoints) {
+                chart.data.labels.shift();
+                chart.data.datasets.forEach(dataset => dataset.data.shift());
+            }
+            
+            chart.data.labels.push(label);
+            chart.data.datasets.forEach((dataset, index) => {
+                dataset.data.push(values[index]);
+            });
+            
+            chart.update();
+        }
+        
+        setInterval(updateData, 5000);
+        updateData();
+    </script>
+</body>
+</html>

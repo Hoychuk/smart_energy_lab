@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поточні дані - EnergyBalance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        nav {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 1.6rem;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+        
+        .logo:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            background-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 2px 10px rgba(52,152,219,0.3);
+        }
+        
+        .page-header {
+            margin: 30px 0 25px 0;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-header p {
+            color: #6c757d;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            padding: 20px 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .data-card {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .data-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .data-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .data-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .data-unit {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        
+        .positive {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .negative {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .timestamp {
+            text-align: right;
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .events-list {
+            list-style: none;
+        }
+        
+        .events-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .events-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .event-time {
+            color: #6c757d;
+            font-size: 0.8rem;
+            min-width: 80px;
+        }
+        
+        .event-message {
+            flex: 1;
+        }
+        
+        .event-badge {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #3498db;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 8px;
+            }
+            
+            .nav-links a {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">⚡ EnergyBalance</a>
+            <div class="nav-links">
+                <a href="/">🏠 Головна</a>
+                <a href="/current" class="active">📊 Поточні дані</a>
+                <a href="/history">📜 Історія</a>
+                <a href="/analytics">📈 Аналітика</a>
+                <a href="/settings">⚙️ Налаштування</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 Поточний стан системи</h1>
+            <p>Актуальні показники роботи енергетичної системи в реальному часі</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>🎯</span>
+                    Показники в реальному часі
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="data-grid" id="data-grid">
+                    <div class="data-card">
+                        <div class="data-icon">☀️</div>
+                        <div class="data-label">Сонячна генерація</div>
+                        <div class="data-value" id="solar-value">--</div>
+                        <div class="data-unit">Вт</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-icon">💨</div>
+                        <div class="data-label">Вітрова генерація</div>
+                        <div class="data-value" id="wind-value">--</div>
+                        <div class="data-unit">Вт</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-icon">⚡</div>
+                        <div class="data-label">Споживання</div>
+                        <div class="data-value" id="consumption-value">--</div>
+                        <div class="data-unit">Вт</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-icon">🔋</div>
+                        <div class="data-label">Заряд акумулятора</div>
+                        <div class="data-value" id="battery-value">--</div>
+                        <div class="data-unit">%</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-icon">🏭</div>
+                        <div class="data-label">Потік в мережу</div>
+                        <div class="data-value" id="grid-value">--</div>
+                        <div class="data-unit">Вт</div>
+                    </div>
+                    
+                    <div class="data-card">
+                        <div class="data-icon">🔄</div>
+                        <div class="data-label">Акумулятор (дія)</div>
+                        <div class="data-value" id="action-value">--</div>
+                        <div class="data-unit">Вт</div>
+                    </div>
+                </div>
+                
+                <div class="timestamp" id="timestamp">
+                    Останнє оновлення: --
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>📋</span>
+                    Останні події системи
+                </h2>
+            </div>
+            <div class="card-body">
+                <ul class="events-list" id="events-list">
+                    <li>
+                        <div class="event-badge" style="background: #27ae60;"></div>
+                        <div class="event-time">--:--:--</div>
+                        <div class="event-message">Очікування даних...</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastEvents = [];
+        
+        function updateCurrentData() {
+            fetch('/api/current_data')
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.timestamp) {
+                        const timestamp = new Date(data.timestamp);
+                        document.getElementById('timestamp').textContent = 
+                            `Останнє оновлення: ${timestamp.toLocaleDateString('uk-UA')} ${timestamp.toLocaleTimeString('uk-UA')}`;
+                        
+                        const solarValue = data.solar_power?.toFixed(1) || 0;
+                        const windValue = data.wind_power?.toFixed(1) || 0;
+                        const consumptionValue = data.consumption?.toFixed(1) || 0;
+                        const batteryValue = data.battery_level?.toFixed(1) || 0;
+                        const gridValue = data.grid_power?.toFixed(1) || 0;
+                        const actionValue = data.battery_action?.toFixed(1) || 0;
+                        
+                        document.getElementById('solar-value').textContent = formatNumber(solarValue);
+                        document.getElementById('wind-value').textContent = formatNumber(windValue);
+                        document.getElementById('consumption-value').textContent = formatNumber(consumptionValue);
+                        document.getElementById('battery-value').textContent = formatNumber(batteryValue);
+                        
+                        const gridElement = document.getElementById('grid-value');
+                        gridElement.textContent = formatNumber(gridValue);
+                        gridElement.className = `data-value ${gridValue > 0 ? 'positive' : gridValue < 0 ? 'negative' : ''}`;
+                        
+                        const actionElement = document.getElementById('action-value');
+                        actionElement.textContent = formatNumber(actionValue);
+                        actionElement.className = `data-value ${actionValue > 0 ? 'positive' : actionValue < 0 ? 'negative' : ''}`;
+                        
+                        addEvent(data);
+                    }
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        }
+        
+        function formatNumber(value) {
+            return Math.round(value).toLocaleString();
+        }
+        
+        function addEvent(data) {
+            const now = new Date();
+            let message = '';
+            let type = 'info';
+            
+            const totalGen = (data.solar_power || 0) + (data.wind_power || 0);
+            const diff = totalGen - (data.consumption || 0);
+            
+            if (Math.abs(diff) < 100) {
+                message = `Система збалансована (генерація: ${Math.round(totalGen)} Вт, споживання: ${Math.round(data.consumption)} Вт)`;
+                type = 'success';
+            } else if (diff > 0) {
+                message = `Надлишок енергії ${Math.round(diff)} Вт → ${data.grid_power > 0 ? 'експорт в мережу' : 'заряд батареї'}`;
+                type = 'info';
+            } else {
+                message = `Дефіцит енергії ${Math.round(Math.abs(diff))} Вт → ${data.grid_power < 0 ? 'імпорт з мережі' : 'розряд батареї'}`;
+                type = 'warning';
+            }
+            
+            lastEvents.unshift({
+                time: now,
+                message: message,
+                type: type
+            });
+            
+            if (lastEvents.length > 10) lastEvents.pop();
+            
+            updateEventsList();
+        }
+        
+        function updateEventsList() {
+            const container = document.getElementById('events-list');
+            if (lastEvents.length === 0) {
+                container.innerHTML = '<li><div class="event-badge"></div><div class="event-time">--:--:--</div><div class="event-message">Очікування даних...</div></li>';
+                return;
+            }
+            
+            container.innerHTML = lastEvents.map(event => {
+                const colors = {
+                    success: '#27ae60',
+                    info: '#3498db',
+                    warning: '#e67e22'
+                };
+                return `
+                    <li>
+                        <div class="event-badge" style="background: ${colors[event.type] || '#6c757d'}"></div>
+                        <div class="event-time">${event.time.toLocaleTimeString('uk-UA')}</div>
+                        <div class="event-message">${event.message}</div>
+                    </li>
+                `;
+            }).join('');
+        }
+        
+        setInterval(updateCurrentData, 5000);
+        updateCurrentData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Історичні дані - EnergyBalance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        nav {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 1.6rem;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+        
+        .logo:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            background-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 2px 10px rgba(52,152,219,0.3);
+        }
+        
+        .page-header {
+            margin: 30px 0 25px 0;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-header p {
+            color: #6c757d;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            padding: 20px 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .filters select,
+        .filters input {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .filters select:focus,
+        .filters input:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+        }
+        
+        .filters button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .filters button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination a {
+            color: #2c3e50;
+            padding: 8px 14px;
+            text-decoration: none;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .pagination a.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .pagination a:hover:not(.active) {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #6c757d;
+        }
+        
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 8px;
+            }
+            
+            .nav-links a {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .filters select,
+            .filters input,
+            .filters button {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">⚡ EnergyBalance</a>
+            <div class="nav-links">
+                <a href="/">🏠 Головна</a>
+                <a href="/current">📊 Поточні дані</a>
+                <a href="/history" class="active">📜 Історія</a>
+                <a href="/analytics">📈 Аналітика</a>
+                <a href="/settings">⚙️ Налаштування</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>📜 Історичні дані</h1>
+            <p>Архів даних про виробництво та споживання енергії</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>🔍</span>
+                    Фільтрація даних
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Період</label>
+                        <select id="history-period-select">
+                            <option value="24h">📅 Останні 24 години</option>
+                            <option value="7d">📅 Останні 7 днів</option>
+                            <option value="30d">📅 Останні 30 днів</option>
+                            <option value="all">📅 Всі дані</option>
+                        </select>
+                    </div>
+                    
+                    <button id="apply-filters">🔍 Застосувати фільтр</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>📊</span>
+                    Архівні записи
+                </h2>
+            </div>
+            <div class="card-body">
+                <div id="history-data-container">
+                    <div class="loading">
+                        <div class="icon">⏳</div>
+                        <p>Завантаження даних...</p>
+                    </div>
+                </div>
+                
+                <div class="pagination" id="pagination-controls"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const historyDataContainer = document.getElementById('history-data-container');
+        const paginationControls = document.getElementById('pagination-controls');
+        const periodSelect = document.getElementById('history-period-select');
+        const applyFiltersButton = document.getElementById('apply-filters');
+
+        let currentPage = 1;
+        const recordsPerPage = 15;
+        let totalRecords = 0;
+
+        async function loadHistoryData(page, period) {
+            historyDataContainer.innerHTML = '<div class="loading"><div class="icon">⏳</div><p>Завантаження даних...</p></div>';
+            
+            try {
+                const response = await fetch(`/api/history?page=${page}&per_page=${recordsPerPage}&period=${period}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    historyDataContainer.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>${data.error}</p></div>`;
+                    paginationControls.innerHTML = '';
+                    return;
+                }
+                
+                totalRecords = data.total;
+                renderHistoryTable(data.records);
+                renderPagination(totalRecords, recordsPerPage, page, period);
+            } catch (error) {
+                console.error('Помилка завантаження історичних даних:', error);
+                historyDataContainer.innerHTML = '<div class="empty-state"><div class="icon">❌</div><p>Не вдалося завантажити історичні дані.</p></div>';
+                paginationControls.innerHTML = '';
+            }
+        }
+
+        function renderHistoryTable(records) {
+            if (!records || records.length === 0) {
+                historyDataContainer.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>Немає даних для відображення за обраний період.</p></div>';
+                return;
+            }
+
+            let tableHTML = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>📅 Дата та час</th>
+                                <th>☀️ Сонячна (Вт)</th>
+                                <th>💨 Вітрова (Вт)</th>
+                                <th>⚡ Споживання (Вт)</th>
+                                <th>🔋 Рівень батареї (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            records.forEach(record => {
+                const date = new Date(record.timestamp);
+                const formattedDate = date.toLocaleDateString('uk-UA');
+                const formattedTime = date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+                
+                tableHTML += `
+                    <tr>
+                        <td>${formattedDate} ${formattedTime}</td>
+                        <td>${parseFloat(record.solar_power).toFixed(1)}</td>
+                        <td>${parseFloat(record.wind_power).toFixed(1)}</td>
+                        <td>${parseFloat(record.consumption).toFixed(1)}</td>
+                        <td>${parseFloat(record.battery_level).toFixed(1)}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            historyDataContainer.innerHTML = tableHTML;
+        }
+
+        function renderPagination(totalItems, itemsPerPage, currentPage, period) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            if (totalPages <= 1) {
+                paginationControls.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            if (currentPage > 1) {
+                paginationHTML += `<a href="#" onclick="loadHistoryData(${currentPage - 1}, '${period}')">&laquo; Назад</a>`;
+            }
+
+            if (startPage > 1) {
+                paginationHTML += `<a href="#" onclick="loadHistoryData(1, '${period}')">1</a>`;
+                if (startPage > 2) paginationHTML += `<span style="padding: 8px;">...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const activeClass = i === currentPage ? 'active' : '';
+                paginationHTML += `<a href="#" class="${activeClass}" onclick="loadHistoryData(${i}, '${period}')">${i}</a>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) paginationHTML += `<span style="padding: 8px;">...</span>`;
+                paginationHTML += `<a href="#" onclick="loadHistoryData(${totalPages}, '${period}')">${totalPages}</a>`;
+            }
+
+            if (currentPage < totalPages) {
+                paginationHTML += `<a href="#" onclick="loadHistoryData(${currentPage + 1}, '${period}')">Вперед &raquo;</a>`;
+            }
+
+            paginationControls.innerHTML = paginationHTML;
+        }
+
+        applyFiltersButton.addEventListener('click', function () {
+            currentPage = 1;
+            loadHistoryData(currentPage, periodSelect.value);
+        });
+
+        loadHistoryData(currentPage, periodSelect.value);
+    </script>
+</body>
+</html>

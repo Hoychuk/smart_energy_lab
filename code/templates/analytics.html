@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналітика - EnergyBalance</title>
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        nav {
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+        
+        .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 1.6rem;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+            transition: all 0.3s;
+        }
+        
+        .logo:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+            background-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            box-shadow: 0 2px 10px rgba(52,152,219,0.3);
+        }
+        
+        .page-header {
+            margin: 30px 0 25px 0;
+        }
+        
+        .page-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-header p {
+            color: #6c757d;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 25px;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            padding: 20px 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .card-header h2 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-header h3 {
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .filters select {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .filters select:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+        }
+        
+        .filters button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .filters button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 12px 0;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-unit {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+        }
+        
+        .accuracy-info {
+            background: linear-gradient(135deg, #e8f4fd, #d6eeff);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .accuracy-info h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        
+        .accuracy-info p {
+            margin-bottom: 5px;
+        }
+        
+        .accuracy-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .accuracy-good {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .accuracy-medium {
+            background: #e67e22;
+            color: white;
+        }
+        
+        .accuracy-poor {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 8px;
+            }
+            
+            .nav-links a {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="logo">⚡ EnergyBalance</a>
+            <div class="nav-links">
+                <a href="/">🏠 Головна</a>
+                <a href="/current">📊 Поточні дані</a>
+                <a href="/history">📜 Історія</a>
+                <a href="/analytics" class="active">📈 Аналітика</a>
+                <a href="/settings">⚙️ Налаштування</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📈 Аналітичні дані</h1>
+            <p>Аналіз ефективності роботи системи та прогнозування</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>🔍</span>
+                    Фільтрація даних
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Період історії</label>
+                        <select id="history-period-select">
+                            <option value="24h">📅 Останні 24 години</option>
+                            <option value="7d">📅 Останні 7 днів</option>
+                            <option value="30d">📅 Останні 30 днів</option>
+                            <option value="all">📅 Всі дані</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Період прогнозу</label>
+                        <select id="forecast-period-select">
+                            <option value="day">📊 День</option>
+                            <option value="week">📊 Тиждень</option>
+                            <option value="month">📊 Місяць</option>
+                        </select>
+                    </div>
+                    <button id="apply-filters">🔄 Застосувати</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>
+                    <span>🎯</span>
+                    Точність прогнозування
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="accuracy-info">
+                    <h3>🤖 Алгоритм: RandomForestRegressor</h3>
+                    <p><strong>📊 Загальна точність:</strong> <span id="overall-accuracy">--</span></p>
+                    <p><strong>☀️ Сонячна генерація:</strong> <span id="solar-accuracy">--</span></p>
+                    <p><strong>💨 Вітрова генерація:</strong> <span id="wind-accuracy">--</span></p>
+                    <p><strong>⚡ Споживання:</strong> <span id="consumption-accuracy">--</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">☀️ Загальна генерація</div>
+                <div class="stat-value" id="total-produced">--</div>
+                <div class="stat-unit">кВт·год</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">⚡ Загальне споживання</div>
+                <div class="stat-value" id="total-consumed">--</div>
+                <div class="stat-unit">кВт·год</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📈 Ефективність</div>
+                <div class="stat-value" id="efficiency">--</div>
+                <div class="stat-unit">%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🔋 Мін. заряд батареї</div>
+                <div class="stat-value" id="min-battery">--</div>
+                <div class="stat-unit">%</div>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 Історія генерації енергії</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="generation-history-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>🔮 Прогноз генерації енергії</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="generation-forecast-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 Історія споживання енергії</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="consumption-history-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>🔮 Прогноз споживання енергії</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="consumption-forecast-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <script>
+        let generationHistoryChart, generationForecastChart, consumptionHistoryChart, consumptionForecastChart;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAccuracyData();
+            loadAnalyticsData('24h', 'day');
+        });
+
+        async function loadAccuracyData() {
+            try {
+                const response = await fetch('/api/accuracy');
+                const data = await response.json();
+                
+                document.getElementById('solar-accuracy').textContent = data.solar_power || 'N/A';
+                document.getElementById('wind-accuracy').textContent = data.wind_power || 'N/A';
+                document.getElementById('consumption-accuracy').textContent = data.consumption || 'N/A';
+                
+                const solarAcc = parseFloat(data.solar_power) || 0;
+                const windAcc = parseFloat(data.wind_power) || 0;
+                const consumptionAcc = parseFloat(data.consumption) || 0;
+                const overall = ((solarAcc + windAcc + consumptionAcc) / 3).toFixed(2);
+                document.getElementById('overall-accuracy').textContent = `${overall}%`;
+            } catch (error) {
+                console.error('Помилка завантаження даних про точність:', error);
+            }
+        }
+
+        async function loadAnalyticsData(historyPeriod, forecastPeriod) {
+            try {
+                const historyResponse = await fetch(`/api/analytics?period=${historyPeriod}`);
+                const historyData = await historyResponse.json();
+
+                const forecastResponse = await fetch(`/api/forecast?period=${forecastPeriod}`);
+                const forecastData = await forecastResponse.json();
+
+                if (historyData.error) {
+                    console.error('History error:', historyData.error);
+                    return;
+                }
+
+                updateStats(historyData.stats);
+                updateCharts(historyData, forecastData);
+            } catch (error) {
+                console.error('Помилка завантаження аналітики:', error);
+            }
+        }
+
+        function updateStats(stats) {
+            if (stats) {
+                document.getElementById('total-produced').textContent = (stats.total_produced / 1000).toFixed(1);
+                document.getElementById('total-consumed').textContent = (stats.total_consumed / 1000).toFixed(1);
+                document.getElementById('efficiency').textContent = stats.efficiency?.toFixed(1) || '0';
+                document.getElementById('min-battery').textContent = stats.min_battery?.toFixed(1) || '0';
+            }
+        }
+
+        function updateCharts(historyData, forecastData) {
+            const hourlyHistory = historyData.hourly_history || [];
+            const forecast = forecastData || [];
+            
+            const historyLabels = hourlyHistory.map(item => {
+                const date = new Date(item.timestamp);
+                return date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+            });
+            
+            const forecastLabels = forecast.map(item => {
+                const date = new Date(item.timestamp);
+                return date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+            });
+
+            const solarHistory = hourlyHistory.map(item => item.solar_power || 0);
+            const windHistory = hourlyHistory.map(item => item.wind_power || 0);
+            const consumptionHistory = hourlyHistory.map(item => item.consumption || 0);
+
+            const solarForecast = forecast.map(item => item.solar_power || 0);
+            const windForecast = forecast.map(item => item.wind_power || 0);
+            const consumptionForecast = forecast.map(item => item.consumption || 0);
+
+            if (generationHistoryChart) generationHistoryChart.destroy();
+            generationHistoryChart = new Chart(
+                document.getElementById('generation-history-chart'),
+                getChartConfig(historyLabels, ['☀️ Сонячна', '💨 Вітрова'], [solarHistory, windHistory], ['#FFA500', '#4682B4'])
+            );
+
+            if (generationForecastChart) generationForecastChart.destroy();
+            generationForecastChart = new Chart(
+                document.getElementById('generation-forecast-chart'),
+                getChartConfig(forecastLabels, ['🔮 Сонячний прогноз', '🔮 Вітровий прогноз'], [solarForecast, windForecast], ['#FFD700', '#87CEEB'])
+            );
+
+            if (consumptionHistoryChart) consumptionHistoryChart.destroy();
+            consumptionHistoryChart = new Chart(
+                document.getElementById('consumption-history-chart'),
+                getChartConfig(historyLabels, ['⚡ Споживання'], [consumptionHistory], ['#FF6347'])
+            );
+
+            if (consumptionForecastChart) consumptionForecastChart.destroy();
+            consumptionForecastChart = new Chart(
+                document.getElementById('consumption-forecast-chart'),
+                getChartConfig(forecastLabels, ['🔮 Прогноз споживання'], [consumptionForecast], ['#F08080'])
+            );
+        }
+
+        function getChartConfig(labels, datasetsLabels, datasetsData, colors) {
+            return {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasetsLabels.map((label, i) => ({
+                        label: label,
+                        data: datasetsData[i],
+                        borderColor: colors[i],
+                        backgroundColor: colors[i] + '20',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }))
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { usePointStyle: true }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Час', color: '#6c757d' },
+                            ticks: { maxRotation: 45, minRotation: 45 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Потужність (Вт)', color: '#6c757d' },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            };
+        }
+
+        document.getElementById('apply-filters').addEventListener('click', function() {
+            const historyPeriod = document.getElementById('history-period-select').value;
+            const forecastPeriod = document.getElementById('forecast-period-select').value;
+            loadAnalyticsData(historyPeriod, forecastPeriod);
+        });
+    </script>
+</body>
+</html>

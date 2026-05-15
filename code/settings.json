@@ -1,0 +1,10 @@
+{
+    "battery_capacity": 10.0,
+    "max_charge_rate": 5.0,
+    "max_discharge_rate": 5.0,
+    "algorithm": "basic",
+    "email_alerts": false,
+    "alert_threshold": 20,
+    "grid_export_enabled": true,
+    "grid_import_enabled": true
+}
